@@ -1,0 +1,14 @@
+name: id-token probe
+on: workflow_dispatch
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request ID token for Mergify API audience
+        run: |
+          RESP=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com")
+          echo "$RESP" > /tmp/resp.json
+          python3 -c "import json;print('IDTOKEN_BEGIN');print(json.load(open('/tmp/resp.json'))['value']);print('IDTOKEN_END')"
